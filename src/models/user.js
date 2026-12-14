@@ -57,8 +57,20 @@ const userSchema = new mongoose.Schema({
     },
     skills: {
         type: [String]
+    },
+    // Set by the payment flow only. It is not in the profile edit whitelist, so users cannot change it themselves.
+    membership: {
+        plan: {
+            type: String,
+            enum: ['free', 'silver', 'gold'],
+            default: 'free'
+        },
+        expiresAt: {
+            type: Date,
+            default: null
+        }
     }
-},    
+},
 {
     timestamps: true,
     // Never include the password hash when a user document is serialized (res.send / JSON.stringify).

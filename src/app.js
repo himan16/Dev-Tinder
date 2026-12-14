@@ -5,6 +5,7 @@ const authRouter = require('./routes/authRouter');
 const profileRouter = require('./routes/profileRouter');
 const usersListRouter = require('./routes/usersListRouter');
 const connectionRequestRouter = require('./routes/connectionRequestRouter');
+const paymentRouter = require('./routes/paymentRouter');
 
 const app = express();
 
@@ -42,7 +43,7 @@ app.use((req, res, next) => {
 //cookieParser() is a middleware which parses cookies attached to the client request object. It populates the req.cookies object with the cookies sent by the client.
 app.use(express.json(), cookieParser());
 
-app.use('/', authRouter, profileRouter, usersListRouter, connectionRequestRouter);
+app.use('/', authRouter, profileRouter, usersListRouter, connectionRequestRouter, paymentRouter);
 
 connectToDatabase().then((result) => {
     console.log('Connected to database successfully ...');
