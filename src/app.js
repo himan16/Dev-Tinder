@@ -6,16 +6,16 @@ const profileRouter = require('./routes/profileRouter');
 const usersListRouter = require('./routes/usersListRouter');
 const connectionRequestRouter = require('./routes/connectionRequestRouter');
 const paymentRouter = require('./routes/paymentRouter');
+const http = require('http');
+const initializeSocket = require('./socket');
+const allowedOrigins = require('./configs/allowedOrigins');
 
 const app = express();
 
-//Exact origins (scheme + host + port) that may call this API. Add new frontends here.
-const ALLOWED_ORIGINS = new Set([
-    'http://localhost:5173',
-    'http://15.134.202.131',
-]);
+//A Set makes the per-request origin lookup cheap.
+const ALLOWED_ORIGINS = new Set(allowedOrigins);
 
-//Manual CORS middleware. Must be registered before the routes. It only allows the origins listed above to call this API.
+//Manual CORS middleware. Must be registered before the routes. It only allows the origins in configs/allowedOrigins.js to call this API.
 //Access-Control-Allow-Credentials lets the browser send/receive cookies (needed for the JWT cookie), and requires an explicit origin (not '*').
 app.use((req, res, next) => {
     const origin = req.headers.origin;
@@ -45,9 +45,12 @@ app.use(express.json(), cookieParser());
 
 app.use('/', authRouter, profileRouter, usersListRouter, connectionRequestRouter, paymentRouter);
 
+const server = http.createServer(app);
+initializeSocket(server);
+
 connectToDatabase().then((result) => {
     console.log('Connected to database successfully ...');
-    app.listen(7777, () => {
+    server.listen(7777, () => {
         console.log('Server is listening on port 7777 ...');
     });
 }).catch((err) => {
