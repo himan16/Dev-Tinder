@@ -12,7 +12,7 @@ const paymentSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
-    // Set once the payment is confirmed (verify endpoint / webhook).
+    // Set once the payment is confirmed by POST /payment/verify.
     paymentId: {
         type: String
     },
@@ -20,7 +20,8 @@ const paymentSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    // In paise, copied from the plan at order time so later price changes do not rewrite history.
+    // In rupees (the order amount in paise divided by 100), copied from the plan at order time so later
+    // price changes do not rewrite history.
     amount: {
         type: Number,
         required: true
@@ -34,7 +35,8 @@ const paymentSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['created', 'paid', 'failed'],
+        // 'processing' is held for a moment while a verify call saves the membership.
+        enum: ['created', 'processing', 'paid', 'failed'],
         default: 'created'
     }
 }, {
