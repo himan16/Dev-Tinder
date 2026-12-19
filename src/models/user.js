@@ -2,6 +2,7 @@ const {mongoose} = require('mongoose');
 const validator = require('validator');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const JWT_SECRET_KEY = require('../configs/jwt');
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -85,7 +86,7 @@ const userSchema = new mongoose.Schema({
 
 userSchema.methods.getJWT = function(){
     const user = this;
-    const token =  jwt.sign({userId: user._id}, 'randomSecretKey', {expiresIn: '1h'});
+    const token =  jwt.sign({userId: user._id}, JWT_SECRET_KEY, {expiresIn: '1h'});
     return token;
 }
 

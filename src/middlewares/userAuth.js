@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
+const JWT_SECRET_KEY = require('../configs/jwt');
 
 const userAuth = async (req, res, next) => {
     console.log('Authorizing user ...');
@@ -9,7 +10,7 @@ const userAuth = async (req, res, next) => {
             res.status(401).send({message: 'Unauthorized token not found'});
             return;
         }
-        const { userId } = jwt.verify(token, 'randomSecretKey');
+        const { userId } = jwt.verify(token, JWT_SECRET_KEY);
         
         const user = await User.findById(userId)
         if(!user){
