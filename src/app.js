@@ -6,6 +6,7 @@ const profileRouter = require('./routes/profileRouter');
 const usersListRouter = require('./routes/usersListRouter');
 const connectionRequestRouter = require('./routes/connectionRequestRouter');
 const paymentRouter = require('./routes/paymentRouter');
+const chatRouter = require('./routes/chatRouter');
 const http = require('http');
 const initializeSocket = require('./socket');
 const allowedOrigins = require('./configs/allowedOrigins');
@@ -43,7 +44,7 @@ app.use((req, res, next) => {
 //cookieParser() is a middleware which parses cookies attached to the client request object. It populates the req.cookies object with the cookies sent by the client.
 app.use(express.json(), cookieParser());
 
-app.use('/', authRouter, profileRouter, usersListRouter, connectionRequestRouter, paymentRouter);
+app.use('/', authRouter, profileRouter, usersListRouter, connectionRequestRouter, paymentRouter, chatRouter);
 
 const server = http.createServer(app);
 initializeSocket(server);
