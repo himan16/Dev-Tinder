@@ -36,3 +36,7 @@ Requests review
 Realtime notifications
 
 - New requests coming (using SSE)
+
+## Chat app
+1. Message read/unread
+2. User online or not. Last seen
