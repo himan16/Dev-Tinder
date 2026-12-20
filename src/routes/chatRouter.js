@@ -6,10 +6,11 @@ const User = require('../models/user');
 
 const chatRouter = express.Router();
 
-const DEFAULT_LIMIT = 30;
+const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 
 // History of the chat between the logged-in user and :toUserId, newest page first.
+//   GET /chat/:toUserId                     -> the newest 10 messages (DEFAULT_LIMIT; at most MAX_LIMIT)
 //   GET /chat/:toUserId?limit=30            -> the newest 30 messages
 //   GET /chat/:toUserId?limit=30&before=<messageId> -> the 30 messages sent before that message (to scroll up)
 // Messages are returned oldest first inside a page, so the client can render them in order.
