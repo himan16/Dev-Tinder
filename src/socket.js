@@ -8,6 +8,10 @@ const JWT_SECRET_KEY = require('./configs/jwt');
 const User = require('./models/user');
 const Chat = require('./models/chat');
 
+// A user's own room. Every connection of that user joins it on connect, so a message can reach them even while
+// they have no chat open (and therefore never emitted joinChat for that pair).
+const getPersonalRoomName = (userId) => `user:${userId}`;
+
 // The room of a pair of users. Sorting the ids means both users get the same room whoever joins first.
 const getRoomName = (userIdA, userIdB) => {
     return crypto.createHash('sha256').update([userIdA, userIdB].sort().join('-')).digest('hex');
@@ -45,6 +49,7 @@ const initializeSocket = (server) => {
     io.on('connection', (socket) => {
         const userId = socket.data.userId;
         console.log('A user connected:', socket.id, 'userId:', userId);
+        socket.join(getPersonalRoomName(userId));
 
         // Client sends: socket.emit('joinChat', {toUserId})
         // An error thrown inside a handler crashes the whole server, so every payload is validated before use.
@@ -94,8 +99,11 @@ const initializeSocket = (server) => {
                 const message = {_id: saved._id, senderId: userId, text: saved.text, createdAt: saved.createdAt};
 
                 // Relay only after the save succeeded, so the receiver never sees a message that was not stored.
-                // socket.to() reaches everyone in the room except the sender, who gets the same message in the ack.
-                socket.to(getRoomName(userId, toUserId.toString())).emit('receivedMessage', message);
+                // socket.to() reaches everyone in the rooms except this socket, who gets the same message in the ack.
+                // Naming both rooms in one call delivers to a socket that is in both only once. The personal room
+                // covers a recipient whose chat dialog is shut. The sender's other tabs are not in the recipient's
+                // personal room, so they still do not get an echo of their own message.
+                socket.to(getRoomName(userId, toUserId.toString())).to(getPersonalRoomName(toUserId.toString())).emit('receivedMessage', message);
                 reply({ok: true, message});
             } catch (error) {
                 console.error('sendMessage failed:', error.message);
